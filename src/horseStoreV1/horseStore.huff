@@ -1,0 +1,32 @@
+/*interfaces*/
+#define function updateHorseNumber(uint256) nonpayable returns()
+#define function readNumberOfHorses() view returns(uint256)
+
+#define constant NUMBER_OF_HORSES_STORAGE_SLOT = FREE_STORAGE_POINTER()
+
+#define macro MAIN() = takes(0) returns(0) {
+    0x00 calldataload 0xe0 shr // [calldata] // 0x02 // TOP [2,0] Bottom // [ shift bits right ]
+    
+    // UpdateHorseNumber
+    dup1 __FUNC_SIG(updateHorseNumber) /*0xcdfead2e*/ eq updateJump jumpi // [function selector, function selector]
+    // 0xcdfead2e - update function // 0xe026c017 - read function // [function selector] // [true_if_function_selector_matches]
+
+    // readNumberOfHorses
+    __FUNC_SIG(readNumberOfHorses) /*0xe026c017*/ eq readJump jumpi // [function selector] // [true, false] // [readHorseNumberProgramCounter, true/false]
+
+    0x00 0x00 revert // [push 0 bytes 2x to the stack then revert] 
+
+    updateJump:
+        SET_NUMBER_OF_HORSES() // sets the compiled location of the SET_NUMBER_OF_HORSES macro as a valid jump destination.
+    readJump:
+        GET_NUMBER_OF_HORSES() // 
+}
+
+#define macro SET_NUMBER_OF_HORSES() = takes(0) returns(0){
+    0x04 calldataload  // [4] - Pushing '4' to the stack to be used as our bytes offset [value] - Takes bytes offset from the stack, adds calldata offset by bytes offset to the stack
+    // Give it a storage slot
+    [NUMBER_OF_HORSES_STORAGE_SLOT]
+    sstore
+    stop
+}
+#define macro GET_NUMBER_OF_HORSES() = takes(0) returns(0) {}
